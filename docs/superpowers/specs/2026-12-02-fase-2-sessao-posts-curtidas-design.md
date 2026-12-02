@@ -1,6 +1,6 @@
 # Microblog SSR, phase 2: session, posts and likes
 
-Date: 2026-12-02 · Status: awaiting review
+Date: 2026-12-02 · Status: approved
 
 Extends `2026-11-23-microblog-ssr-design.md`. Everything not stated here follows that spec.
 
@@ -21,12 +21,12 @@ Out of scope (YAGNI): session listing or "log out everywhere", password reset, e
 ## 2. Decisions
 
 - **Session:** an opaque random token (32 bytes, base64url) in the `sid` cookie. The database stores only its SHA-256 hash, so a leaked database does not expose live sessions. Logout deletes the row, so revocation is real (ADR 0006).
-- **Cookie attributes:** `HttpOnly; SameSite=Lax; Path=/; Max-Age=30 days`, plus `Secure` when `SITE_URL` starts with `https`. No new environment variable.
+- **Cookie attributes:** `HttpOnly; SameSite=Lax; Path=/; Expires=<session expiry>`, plus `Secure` when `SITE_URL` starts with `https`. No new environment variable.
 - **Session lifetime:** fixed 30 days from login, not sliding.
 - **Passwords:** `node:crypto` `scrypt` with a random 16-byte salt per user, compared with `timingSafeEqual`. Stored as `scrypt$N$r$p$salt$hash`, so the parameters can change later without a migration. No new native dependency.
 - **Mutations:** JSON API called through `HttpClient`. Forms require JavaScript.
-- **CSRF:** `SameSite=Lax` plus an `Origin` check. Every non-GET/HEAD request to `/api` must carry an `Origin` equal to the origin of `SITE_URL`, otherwise 403 `bad_origin`.
-- **Login throttling:** in memory, keyed by client IP and handle: 5 failed attempts within 15 minutes block that key until the window ends. A successful login resets the key. The IP is Express's `req.ip`, without `trust proxy`; running behind a reverse proxy requires configuring it, or every client shares the proxy's IP. The limiter sits behind a small interface (`hit`, `reset`). This is soft state: a restart only resets the counters. The app is already single-instance because of SQLite (ADR 0002). Moving to a shared store or the edge is required if it ever runs more than one instance (ADR 0007).
+- **CSRF:** `SameSite=Lax` plus an `Origin` check. Every request to `/api` other than GET, HEAD or OPTIONS must carry an `Origin` whose host equals the request's `Host` header, otherwise 403 `bad_origin`. Comparing with the request's own host (instead of `SITE_URL`) keeps the dev server on another port working.
+- **Login throttling:** in memory, keyed by client IP and handle: 5 failed attempts within 15 minutes block that key until the window ends. A successful login resets the key. The IP is Express's `req.ip`, without `trust proxy`; running behind a reverse proxy requires configuring it, or every client shares the proxy's IP. The limiter sits behind a small interface (`retryAfterSeconds`, `hit`, `reset`). This is soft state: a restart only resets the counters. The app is already single-instance because of SQLite (ADR 0002). Moving to a shared store or the edge is required if it ever runs more than one instance (ADR 0007).
 - **Page routes in pt-BR, API routes in English**, as in phase 1.
 
 ## 3. Data
@@ -113,20 +113,21 @@ The decision uses the cookie's presence, which is what `Vary: Cookie` keys on. A
 
 **Session state in Angular:**
 
-- `SessionStore` in `core/` holds a `signal<MeDto | null>`, loaded by `provideAppInitializer` through `GET /api/me`.
-- On the server, `LoopbackBackend` forwards the incoming `Cookie` header, and only for requests to the app's own origin. It runs after the transfer cache, so cache keys do not change, and the browser reuses the response without a second call.
+- `SessionStore` in `core/` holds a `signal<MeDto | null>`, initialized by `provideAppInitializer`. On the server it loads `GET /api/me` and stores the user in `TransferState`. In the browser it reads that state without a request; when the state is missing (a prerendered page), it loads the user only after the app is stable, so hydration still matches the anonymous HTML.
+- On the server, `LoopbackBackend` forwards the incoming `Cookie` header, and only for requests to the app's own origin. It runs after the transfer cache, so cache keys do not change.
+- Logged-in API responses are `private, no-store`, which Angular's transfer cache skips by default. `withHttpTransferCacheOptions({ includeNonCacheableRequests: true })` transfers them; this is safe because the HTML that carries them is `private, no-store` too.
 - Login, sign-up and logout update the store and navigate: to `next` or `/feed` after login, and to `/feed` after logout. Navigating reruns the resolvers, so `likedByMe` is refreshed.
 
 **Components:**
 
 - **Header:** anonymous visitors see "Entrar" and "Criar conta". Logged-in users see `@handle`, "Configurações" and "Sair".
-- **Composer:** on `/feed`, with a 280-character counter. A created post is prepended to the list.
+- **Composer:** on `/feed`, with a 280-character counter. After publishing, the feed reloads its first page, so the new post appears at the top.
 - **Like button** in `post-card`:
   - wrapped in `@defer (hydrate on interaction)`;
   - the server already renders the filled or empty heart and the count;
   - the update is optimistic and rolls back on error;
   - an anonymous click navigates to `/entrar?next=<current URL>`.
-- **Delete post:** visible only to the owner, with an inline two-step confirmation ("Excluir?" then "Confirmar") instead of `window.confirm`. On `/p/:id`, success navigates to `/feed`.
+- **Delete post:** only on `/p/:id` and only for the owner, with an inline two-step confirmation ("Excluir" then "Confirmar") instead of `window.confirm`. Success navigates to `/feed`.
 
 **Known trade-off:** `/` and `/sobre` stay prerendered and public. On those pages a logged-in user sees the anonymous header until hydration fetches `/api/me`, because prerendered HTML has no transfer cache entry for it.
 
@@ -172,12 +173,12 @@ Each slice is one PR, merged only with CI green, and updates `HANDOFF.md`.
 - **0007:** in-memory login limiter, and the trigger for moving it to a shared store.
 - **0008:** SSR cache policy decided by the presence of the session cookie, with `Vary: Cookie`.
 
-## 10. To confirm by running
+## 10. Verified while planning (Angular 22.3 source) and still covered by E2E
 
-- A guard redirect during SSR returns a real 302 with the right `Location`.
-- The transfer cache reuses `GET /api/me` and the session-aware resolver calls during hydration.
-- Overriding `Cache-Control` on Angular's `Response` in `server.ts` takes precedence over the route `headers` and over `RESPONSE_INIT`.
-- `@defer (hydrate on interaction)` replays the first click on the like button.
+- A guard redirect during SSR returns a real `302` with a relative `Location`.
+- The transfer cache skips `private`/`no-store`/`no-cache` responses and responses with `Set-Cookie`, unless `includeNonCacheableRequests` is set.
+- `writeResponseToNodeResponse` only sets headers present in Angular's `Response`, so a `Set-Cookie` set earlier on the Express response survives.
+- To confirm by running: `@defer (hydrate on interaction)` replays the first click on the like button.
 
 ## 11. Open risks
 
