@@ -18,20 +18,20 @@ describe('seed', () => {
     handle.db.select({ total: count() }).from(table).get()?.total;
 
   it('populates users and posts in an empty database', () => {
-    expect(seed(handle.db)).toBe(true);
+    expect(seed(handle.db, 'seed-hash')).toBe(true);
     expect(total(users)).toBe(6);
     expect(total(posts)).toBe(SEED_POST_COUNT);
   });
 
   it('is idempotent: does not duplicate data on the second run', () => {
-    seed(handle.db);
+    seed(handle.db, 'seed-hash');
 
-    expect(seed(handle.db)).toBe(false);
+    expect(seed(handle.db, 'seed-hash')).toBe(false);
     expect(total(posts)).toBe(SEED_POST_COUNT);
   });
 
   it('generates posts of up to 280 characters with distinct texts', () => {
-    seed(handle.db);
+    seed(handle.db, 'seed-hash');
     const bodies = handle.db
       .select({ body: posts.body })
       .from(posts)
@@ -40,5 +40,16 @@ describe('seed', () => {
 
     expect(bodies.every((body) => body.length <= 280)).toBe(true);
     expect(new Set(bodies).size).toBe(SEED_POST_COUNT);
+  });
+
+  it('gives every seeded user the provided password hash', () => {
+    seed(handle.db, 'seed-hash');
+    const hashes = handle.db
+      .select({ passwordHash: users.passwordHash })
+      .from(users)
+      .all()
+      .map((row) => row.passwordHash);
+
+    expect(hashes).toEqual(Array(6).fill('seed-hash'));
   });
 });
