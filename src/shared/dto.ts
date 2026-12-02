@@ -25,3 +25,24 @@ export interface Page<T> {
   total: number;
   totalPages: number;
 }
+
+export interface MeDto {
+  handle: string;
+  displayName: string;
+  bio: string;
+}
+
+export interface SessionDto {
+  user: MeDto | null;
+}
+
+export interface SignupInput {
+  handle: string;
+  displayName: string;
+  password: string;
+}
+
+export interface LoginInput {
+  handle: string;
+  password: string;
+}
