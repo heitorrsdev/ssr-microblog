@@ -12,3 +12,14 @@ export const idParams = z.object({
 export const handleParams = z.object({
   handle: z.string().regex(/^[a-z0-9_]{2,20}$/),
 });
+
+export const signupBody = z.object({
+  handle: z.string().regex(/^[a-z0-9_]{3,20}$/),
+  displayName: z.string().trim().min(1).max(50),
+  password: z.string().min(8).max(128),
+});
+
+export const loginBody = z.object({
+  handle: z.string().min(1).max(20),
+  password: z.string().min(1).max(128),
+});
