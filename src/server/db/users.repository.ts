@@ -10,6 +10,10 @@ export function createUsersRepository(db: Db) {
       return db.select().from(users).where(eq(users.handle, handle)).get();
     },
 
+    insert(values: { handle: string; displayName: string; passwordHash: string }): UserRow {
+      return db.insert(users).values(values).returning().get();
+    },
+
     listHandles(): string[] {
       return db
         .select({ handle: users.handle })
