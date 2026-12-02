@@ -80,7 +80,7 @@ Components fetch data with `HttpClient` against `/api`, using the same code on t
 | `/erro` | SSR | `no-store` | Error page with status 500; also the target of failed navigations |
 | `**` | SSR | `no-store` | 404 page with status 404 |
 
-In phase 2, session-dependent routes use `private, no-store` with `Vary: Cookie`.
+In phase 2, session-dependent responses use `private, no-store` with `Vary: Cookie` (see `2026-12-02-fase-2-sessao-posts-curtidas-design.md`, section 6).
 
 - **SEO:** a `SeoService` sets title, description, canonical and Open Graph per route. `sitemap.xml` and `robots.txt` are generated on the server from the database.
 - **Incremental hydration:** in phase 1, the "More posts by the author" block on the post page uses `@defer (on viewport; hydrate on viewport)`. Likes come in phase 2.
@@ -104,6 +104,8 @@ Endpoints:
 
 Errors follow a single format `{ "error": { "code", "message" } }`. Configuration comes from environment variables validated at startup.
 
+Phase 2 adds sessions, likes and write endpoints: see `2026-12-02-fase-2-sessao-posts-curtidas-design.md`, sections 3 and 4.
+
 ## 7. Tests
 
 - **Vitest, unit:** services, `SeoService` and components.
@@ -126,7 +128,7 @@ Errors follow a single format `{ "error": { "code", "message" } }`. Configuratio
 ## 9. Phases
 
 1. **Phase 1 (public, read-only):** feed, profile, post, SEO, cache, incremental hydration, tests, Docker and CI.
-2. **Phase 2:** login with an `httpOnly` cookie session, create post and like. SSR with user state and safe caching.
+2. **Phase 2:** login with an `httpOnly` cookie session, create post and like. SSR with user state and safe caching. Design: `2026-12-02-fase-2-sessao-posts-curtidas-design.md`.
 3. **Phase 3 (optional):** follow and personalized feed.
 
 Each phase is independently deliverable and has its own implementation plan.
@@ -142,5 +144,5 @@ Each phase is independently deliverable and has its own implementation plan.
 
 ## 11. Open risks
 
-- Prevent the cache from serving one user's content to another (phase 2).
+- Prevent the cache from serving one user's content to another (phase 2; addressed in `2026-12-02-fase-2-sessao-posts-curtidas-design.md`, sections 6 and 11).
 - 404 responses from `/p/:id` must not be cached like successful ones (covered by an E2E test).
