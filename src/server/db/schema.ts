@@ -8,6 +8,7 @@ export const users = sqliteTable('users', {
   handle: text('handle').notNull().unique(),
   displayName: text('display_name').notNull(),
   bio: text('bio').notNull().default(''),
+  passwordHash: text('password_hash'),
   createdAt: text('created_at').notNull().default(now),
 });
 
@@ -22,4 +23,17 @@ export const posts = sqliteTable(
     createdAt: text('created_at').notNull().default(now),
   },
   (table) => [index('posts_created_at_idx').on(table.createdAt)],
+);
+
+export const sessions = sqliteTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: text('created_at').notNull().default(now),
+    expiresAt: text('expires_at').notNull(),
+  },
+  (table) => [index('sessions_user_id_idx').on(table.userId)],
 );
