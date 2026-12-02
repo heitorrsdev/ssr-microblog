@@ -6,10 +6,22 @@ This file lets a fresh agent (without the previous session's context) continue w
 
 1. `AGENTS.md` (rules: language, comments, SRP, KISS, git without co-authorship, no push/PR without a request).
 2. `docs/superpowers/specs/2026-11-23-microblog-ssr-design.md` (approved spec).
-3. `docs/superpowers/plans/2026-11-23-fase-1-microblog-publico.md`: the header up to the first slice heading, plus the next task.
-4. This page.
+3. `docs/superpowers/specs/2026-12-02-fase-2-sessao-posts-curtidas-design.md` (phase 2 spec).
+4. `docs/superpowers/plans/2026-12-02-fase-2-sessao-posts-curtidas.md`: the header up to the first slice heading, plus the next task.
+5. This page.
 
 ## Current state
+
+### Phase 2
+
+| Slice | Branch | Tasks | Status |
+|---|---|---|---|
+| I Accounts and sessions API | `feat/auth-api` | 21-27 | Not started |
+| J Posts and likes API | `feat/posts-likes-api` | 28-30 | Not started |
+| K Session in the UI and SSR caching | `feat/ui-session` | 31-34 | Not started |
+| L Composer, likes and deletion | `feat/ui-posts-likes` | 35-37 | Not started |
+
+### Phase 1 (done)
 
 | Slice | Branch | Tasks | Status |
 |---|---|---|---|
@@ -21,7 +33,7 @@ This file lets a fresh agent (without the previous session's context) continue w
 | E UI base | `feat/ui-base` | 13-15 | Merged (PR #7) |
 | F Dynamic pages | `feat/ui-pages` | 16 | Merged (PR #8) |
 | G E2E | `test/e2e` | 17 | Merged (PR #9) |
-| H Docker, CI and docs | `chore/delivery` | 18-20 | In review (awaiting push and PR) |
+| H Docker, CI and docs | `chore/delivery` | 18-20 | Merged (PR #10) |
 
 To find the exact point, check `git log --oneline main..HEAD` on the branch of the slice in progress and compare it with the plan's tasks.
 
@@ -42,9 +54,10 @@ Repository: https://github.com/heitorrsdev/ssr-microblog (private).
 
 `rxResource` (option names), `Cache-Control` precedence of the 404 between `RESPONSE_INIT` and the route's `headers`, `pino` bundling, native build in Docker, and transfer cache reuse in E2E.
 
-## After phase 1
+## Phase 2 notes
 
-`superpowers:finishing-a-development-branch`, then brainstorming for phase 2 (session login, create post, likes).
+- The phase 2 E2E suites that create data run in a Playwright project that depends on the read-only phase 1 suite (`playwright.config.ts`), because the phase 1 tests assert seed positions.
+- A local database seeded in phase 1 has users without passwords: `rm -f data/microblog.db* && pnpm db:seed` (password `microblog123`).
 
 ## Notes from slice H
 
