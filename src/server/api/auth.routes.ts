@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { AppError, UnauthorizedError } from '../errors';
+import { AppError } from '../errors';
 import type { AuthService } from '../services/auth.service';
 import { clearSessionCookie, readSessionToken, setSessionCookie } from '../session/session-cookie';
 import type { LoginLimiter } from './login-limiter';
@@ -28,12 +28,8 @@ export function createAuthRouter({ auth, loginLimiter, siteUrl }: AuthRouterDeps
       res.set('Retry-After', String(retryAfter));
       throw new AppError(429, 'too_many_attempts', 'Too many login attempts');
     }
-    const { user, session } = await auth.login(credentials).catch((error: unknown) => {
-      if (error instanceof UnauthorizedError) {
-        loginLimiter.hit(key);
-      }
-      throw error;
-    });
+    loginLimiter.hit(key);
+    const { user, session } = await auth.login(credentials);
     loginLimiter.reset(key);
     setSessionCookie(res, session.token, session.expiresAt, siteUrl);
     res.json(user);

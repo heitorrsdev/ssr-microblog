@@ -105,6 +105,12 @@ describe('auth API', () => {
       expect(blocked.body.error.code).toBe('too_many_attempts');
     });
 
+    it('blocks concurrent wrong-password attempts beyond the limit', async () => {
+      const responses = await Promise.all(Array.from({ length: 6 }, () => login('wrong-horse')));
+
+      expect(responses.some((res) => res.status === 429)).toBe(true);
+    });
+
     it('rejects a cross-origin login with 403', async () => {
       const res = await request(app)
         .post('/api/auth/login')

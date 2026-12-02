@@ -8,7 +8,7 @@ Failed logins must be throttled to slow down password guessing.
 
 ## Decision
 
-A limiter in the process memory counts failures per client IP and handle: 5 failures within 15 minutes (counted from the first failure) block that key with 429 and `Retry-After` until the window ends. A successful login resets the key. It sits behind a small interface (`retryAfterSeconds`, `hit`, `reset`) in `src/server/api/login-limiter.ts`. The IP is Express's `req.ip`, without `trust proxy`.
+A limiter in the process memory counts login attempts per client IP and handle, before the password is verified so concurrent guesses cannot slip past: 5 attempts within 15 minutes (counted from the first attempt) block that key with 429 and `Retry-After` until the window ends. A successful login resets the key. It sits behind a small interface (`retryAfterSeconds`, `hit`, `reset`) in `src/server/api/login-limiter.ts`. The IP is Express's `req.ip`, without `trust proxy`.
 
 ## Consequences
 
