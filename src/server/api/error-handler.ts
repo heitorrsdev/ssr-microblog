@@ -14,7 +14,24 @@ export function createErrorHandler(logger: Logger): ErrorRequestHandler {
       res.status(400).json({ error: { code: 'invalid_request', message: 'Invalid parameters' } });
       return;
     }
+    if (isClientHttpError(error)) {
+      res
+        .status(error.status)
+        .json({ error: { code: 'invalid_request', message: 'Invalid request body' } });
+      return;
+    }
     logger.error({ err: error, path: req.path }, 'unhandled API error');
     res.status(500).json({ error: { code: 'internal_error', message: 'Internal error' } });
   };
+}
+
+function isClientHttpError(error: unknown): error is { status: number } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    error.status >= 400 &&
+    error.status < 500
+  );
 }
