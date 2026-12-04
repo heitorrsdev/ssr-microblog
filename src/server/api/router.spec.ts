@@ -1,33 +1,20 @@
-import express from 'express';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createApp } from '../app';
+import { loadConfig } from '../config';
 import type { DbHandle } from '../db/database';
-import { createPostsRepository } from '../db/posts.repository';
-import { createUsersRepository } from '../db/users.repository';
 import { createLogger } from '../logger';
-import { createPostsService } from '../services/posts.service';
-import { createUsersService } from '../services/users.service';
 import { insertPost, insertUser } from '../testing/fixtures';
 import { createTestDb } from '../testing/test-db';
-import { createApiRouter } from './router';
 
 describe('API', () => {
   let handle: DbHandle;
-  let app: express.Express;
+  let app: ReturnType<typeof createApp>;
   let firstPostId: number;
 
   beforeEach(() => {
     handle = createTestDb();
-    const posts = createPostsRepository(handle.db);
-    const users = createUsersRepository(handle.db);
-    app = express();
-    app.use(
-      '/api',
-      createApiRouter(
-        { posts: createPostsService({ posts }), users: createUsersService({ users, posts }) },
-        createLogger('silent'),
-      ),
-    );
+    app = createApp({ config: loadConfig({}), db: handle.db, logger: createLogger('silent') });
 
     const maria = insertUser(handle.db, 'maria', 'Maria Souza');
     firstPostId = insertPost(handle.db, maria.id, 'one', '2026-11-01T10:00:00.000Z').id;

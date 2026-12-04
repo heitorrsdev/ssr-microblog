@@ -3,6 +3,7 @@ import type { Db } from './database';
 import { posts, users } from './schema';
 
 export const SEED_POST_COUNT = 48;
+export const SEED_PASSWORD = 'microblog123';
 
 const SEED_USERS = [
   {
@@ -48,14 +49,18 @@ function buildBody(index: number): string {
   return `${template(topic)} (#${index + 1})`;
 }
 
-export function seed(db: Db): boolean {
+export function seed(db: Db, passwordHash: string): boolean {
   const existing = db.select({ total: count() }).from(users).get()?.total ?? 0;
   if (existing > 0) {
     return false;
   }
 
   db.transaction((tx) => {
-    const inserted = tx.insert(users).values(SEED_USERS).returning({ id: users.id }).all();
+    const inserted = tx
+      .insert(users)
+      .values(SEED_USERS.map((user) => ({ ...user, passwordHash })))
+      .returning({ id: users.id })
+      .all();
     const rows = Array.from({ length: SEED_POST_COUNT }, (_, index) => ({
       userId: inserted[index % inserted.length].id,
       body: buildBody(index),

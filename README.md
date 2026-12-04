@@ -32,6 +32,10 @@ pnpm start:prod         # production build at http://localhost:4000, reads .env
 
 Environment variables are in [`.env.example`](.env.example). In production, set `SITE_URL` and include the public domain in `NG_ALLOWED_HOSTS`.
 
+### Accounts
+
+The seeded users (`maria`, `joao`, `ana`, `pedro`, `lucia`, `caio`) log in with the development password `microblog123`. A database seeded before phase 2 has users without passwords: recreate it with `rm -f data/microblog.db* && pnpm db:seed`.
+
 ## Docker
 
 ```bash

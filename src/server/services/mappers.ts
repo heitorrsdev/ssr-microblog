@@ -1,4 +1,4 @@
-import type { PostDto } from '../../shared/dto';
+import type { MeDto, PostDto } from '../../shared/dto';
 import type { PostRow } from '../db/posts.repository';
 
 export function toPostDto(row: PostRow): PostDto {
@@ -8,4 +8,8 @@ export function toPostDto(row: PostRow): PostDto {
     createdAt: row.createdAt,
     author: { handle: row.authorHandle, displayName: row.authorDisplayName },
   };
+}
+
+export function toMeDto(user: { handle: string; displayName: string; bio: string }): MeDto {
+  return { handle: user.handle, displayName: user.displayName, bio: user.bio };
 }
