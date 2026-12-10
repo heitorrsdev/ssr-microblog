@@ -16,8 +16,8 @@ This file lets a fresh agent (without the previous session's context) continue w
 
 | Slice | Branch | Tasks | Status |
 |---|---|---|---|
-| I Accounts and sessions API | `feat/auth-api` | 21-27 | In review (awaiting push and PR) |
-| J Posts and likes API | `feat/posts-likes-api` | 28-30 | Not started |
+| I Accounts and sessions API | `feat/auth-api` | 21-27 | Merged (PR #13) |
+| J Posts and likes API | `feat/posts-likes-api` | 28-30 | In review (awaiting push and PR) |
 | K Session in the UI and SSR caching | `feat/ui-session` | 31-34 | Not started |
 | L Composer, likes and deletion | `feat/ui-posts-likes` | 35-37 | Not started |
 
