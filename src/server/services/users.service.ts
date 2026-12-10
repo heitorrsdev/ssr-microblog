@@ -1,9 +1,9 @@
-import type { Page, PostDto, UserDto } from '../../shared/dto';
+import type { MeDto, Page, PostDto, ProfileInput, UserDto } from '../../shared/dto';
 import type { PostsRepository } from '../db/posts.repository';
 import type { UserRow, UsersRepository } from '../db/users.repository';
 import { NotFoundError } from '../errors';
 import { offsetOf, toPage, type PageRequest } from '../pagination';
-import { toPostDto } from './mappers';
+import { toMeDto, toPostDto } from './mappers';
 
 export function createUsersService(deps: { users: UsersRepository; posts: PostsRepository }) {
   function requireUser(handle: string): UserRow {
@@ -26,14 +26,23 @@ export function createUsersService(deps: { users: UsersRepository; posts: PostsR
       };
     },
 
-    listPosts(handle: string, request: PageRequest): Page<PostDto> {
+    listPosts(handle: string, request: PageRequest, viewerId?: number): Page<PostDto> {
       const user = requireUser(handle);
       const rows = deps.posts.findPage({
         userId: user.id,
         limit: request.limit,
         offset: offsetOf(request),
+        viewerId,
       });
       return toPage(rows.map(toPostDto), deps.posts.count({ userId: user.id }), request);
+    },
+
+    updateProfile(userId: number, input: ProfileInput): MeDto {
+      const user = deps.users.updateProfile(userId, input);
+      if (!user) {
+        throw new NotFoundError('user_not_found', 'User not found');
+      }
+      return toMeDto(user);
     },
   };
 }
