@@ -23,3 +23,12 @@ export const loginBody = z.object({
   handle: z.string().min(1).max(20),
   password: z.string().min(1).max(128),
 });
+
+export const postBody = z.object({
+  body: z.string().trim().min(1).max(280),
+});
+
+export const profileBody = z.object({
+  displayName: z.string().trim().min(1).max(50),
+  bio: z.string().trim().max(160),
+});

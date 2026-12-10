@@ -9,6 +9,8 @@ describe('PostCard', () => {
     body: 'Olá mundo',
     createdAt: '2026-11-23T12:00:00.000Z',
     author: { handle: 'maria', displayName: 'Maria Souza' },
+    likeCount: 0,
+    likedByMe: false,
   };
 
   async function render() {

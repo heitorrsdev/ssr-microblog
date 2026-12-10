@@ -8,6 +8,8 @@ export interface PostDto {
   body: string;
   createdAt: string;
   author: AuthorDto;
+  likeCount: number;
+  likedByMe: boolean;
 }
 
 export interface UserDto {
@@ -45,4 +47,14 @@ export interface SignupInput {
 export interface LoginInput {
   handle: string;
   password: string;
+}
+
+export interface LikeStateDto {
+  likeCount: number;
+  likedByMe: boolean;
+}
+
+export interface ProfileInput {
+  displayName: string;
+  bio: string;
 }

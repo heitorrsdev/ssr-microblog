@@ -7,6 +7,8 @@ export function toPostDto(row: PostRow): PostDto {
     body: row.body,
     createdAt: row.createdAt,
     author: { handle: row.authorHandle, displayName: row.authorDisplayName },
+    likeCount: row.likeCount,
+    likedByMe: row.likedByMe,
   };
 }
 

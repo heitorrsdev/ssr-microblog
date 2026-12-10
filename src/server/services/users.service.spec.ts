@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { DbHandle } from '../db/database';
+import { createLikesRepository } from '../db/likes.repository';
 import { createPostsRepository } from '../db/posts.repository';
 import { createUsersRepository } from '../db/users.repository';
 import { NotFoundError } from '../errors';
@@ -45,5 +46,37 @@ describe('UsersService', () => {
 
     expect(page.items.map((post) => post.body)).toEqual(['maria 2', 'maria 1']);
     expect(page.total).toBe(2);
+  });
+
+  describe('updateProfile', () => {
+    it('updates the display name and bio and returns the new profile', () => {
+      const mariaId = createUsersRepository(handle.db).findByHandle('maria')?.id ?? 0;
+
+      expect(service.updateProfile(mariaId, { displayName: 'Maria S.', bio: 'Nova bio' })).toEqual({
+        handle: 'maria',
+        displayName: 'Maria S.',
+        bio: 'Nova bio',
+      });
+      expect(service.getProfile('maria')).toMatchObject({
+        displayName: 'Maria S.',
+        bio: 'Nova bio',
+      });
+    });
+
+    it('throws NotFoundError for a nonexistent user', () => {
+      expect(() => service.updateProfile(999, { displayName: 'X', bio: '' })).toThrow(
+        NotFoundError,
+      );
+    });
+  });
+
+  it('listPosts tells whether the viewer liked each post', () => {
+    const mariaId = createUsersRepository(handle.db).findByHandle('maria')?.id ?? 0;
+    const [post] = service.listPosts('maria', { page: 1, limit: 1 }).items;
+    createLikesRepository(handle.db).add(mariaId, post.id);
+
+    expect(service.listPosts('maria', { page: 1, limit: 1 }, mariaId).items[0].likedByMe).toBe(
+      true,
+    );
   });
 });

@@ -13,6 +13,8 @@ describe('postResolver', () => {
     body: 'Olá',
     createdAt: '2026-11-23T12:00:00.000Z',
     author: { handle: 'maria', displayName: 'Maria Souza' },
+    likeCount: 0,
+    likedByMe: false,
   };
 
   function setup(init: ResponseInit) {
