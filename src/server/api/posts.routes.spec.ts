@@ -70,6 +70,13 @@ describe('posts, likes and profile API', () => {
       await agent.delete(`/api/posts/${created.body.id}`).set(SAME_ORIGIN).expect(204);
       await agent.get(`/api/posts/${created.body.id}`).expect(404);
     });
+
+    it('requires a session and an existing post', async () => {
+      const agent = await asMaria();
+
+      await request(app).delete(`/api/posts/${joaoPostId}`).set(SAME_ORIGIN).expect(401);
+      await agent.delete('/api/posts/999').set(SAME_ORIGIN).expect(404);
+    });
   });
 
   describe('likes', () => {
@@ -101,7 +108,28 @@ describe('posts, likes and profile API', () => {
       const agent = await asMaria();
 
       await request(app).put(`/api/posts/${joaoPostId}/like`).set(SAME_ORIGIN).expect(401);
+      await request(app).delete(`/api/posts/${joaoPostId}/like`).set(SAME_ORIGIN).expect(401);
       await agent.put('/api/posts/999/like').set(SAME_ORIGIN).expect(404);
+    });
+
+    it('rejects a write from another origin', async () => {
+      const agent = await asMaria();
+      const res = await agent
+        .put(`/api/posts/${joaoPostId}/like`)
+        .set({ Host: 'localhost', Origin: 'https://evil.example' });
+
+      expect(res.status).toBe(403);
+      expect(res.body.error.code).toBe('bad_origin');
+    });
+  });
+
+  describe('caching', () => {
+    it('keeps a logged-in feed out of shared caches', async () => {
+      const agent = await asMaria();
+      const res = await agent.get('/api/posts');
+
+      expect(res.headers['cache-control']).toBe('private, no-store');
+      expect(res.headers['vary']).toContain('Cookie');
     });
   });
 
