@@ -14,6 +14,10 @@ export function createUsersRepository(db: Db) {
       return db.insert(users).values(values).returning().get();
     },
 
+    updateProfile(id: number, values: { displayName: string; bio: string }): UserRow | undefined {
+      return db.update(users).set(values).where(eq(users.id, id)).returning().get();
+    },
+
     listHandles(): string[] {
       return db
         .select({ handle: users.handle })

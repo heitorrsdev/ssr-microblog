@@ -49,6 +49,8 @@ describe('PostsService', () => {
         body: 'third',
         createdAt: '2026-11-03T10:00:00.000Z',
         author: { handle: 'maria', displayName: 'Maria Souza' },
+        likeCount: 0,
+        likedByMe: false,
       });
     });
 
