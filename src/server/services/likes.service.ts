@@ -5,7 +5,7 @@ import { NotFoundError } from '../errors';
 
 export function createLikesService(deps: { likes: LikesRepository; posts: PostsRepository }) {
   function requirePost(postId: number): void {
-    if (deps.posts.findOwnerId(postId) === undefined) {
+    if (!deps.posts.exists(postId)) {
       throw new NotFoundError('post_not_found', 'Post not found');
     }
   }

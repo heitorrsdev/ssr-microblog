@@ -69,6 +69,10 @@ export function createPostsRepository(db: Db) {
         .get();
     },
 
+    exists(id: number): boolean {
+      return db.select({ id: posts.id }).from(posts).where(eq(posts.id, id)).get() !== undefined;
+    },
+
     findOwnerId(id: number): number | undefined {
       return db.select({ userId: posts.userId }).from(posts).where(eq(posts.id, id)).get()?.userId;
     },
