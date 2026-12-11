@@ -168,3 +168,32 @@ main {
 .like[aria-pressed='true'] {
   color: #d81b60;
 }
+
+.composer {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.composer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.composer .counter {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.composer .button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.owner-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: -0.25rem 0 1rem;
+}
+.danger {
+  color: #c62828;
+}
