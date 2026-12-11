@@ -66,6 +66,7 @@ test.describe('browser', () => {
   }) => {
     const handle = uniqueHandle();
     await page.goto('/cadastro');
+    await expect(page.locator('[ngh]')).toHaveCount(0);
     await page.getByLabel('Nome de usuário').fill(handle);
     await page.getByLabel('Nome de exibição').fill('Pessoa E2E');
     await page.getByLabel('Senha').fill(PASSWORD);
@@ -75,6 +76,7 @@ test.describe('browser', () => {
     await expect(page.getByRole('link', { name: `@${handle}` })).toBeVisible();
 
     await page.reload();
+    await expect(page.locator('[ngh]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: `@${handle}` })).toBeVisible();
 
     await page.getByRole('button', { name: 'Sair' }).click();
@@ -86,14 +88,21 @@ test.describe('browser', () => {
     baseURL,
   }) => {
     await signUp(page.request, baseURL ?? '');
+    const errors: string[] = [];
     const apiCalls: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+    page.on('pageerror', (error) => errors.push(error.message));
     page.on('request', (request) => {
       if (request.url().includes('/api/')) apiCalls.push(request.url());
     });
 
     await page.goto('/feed');
     await page.waitForLoadState('networkidle');
+    await expect(page.locator('[ngh]')).toHaveCount(0);
 
+    expect(errors).toEqual([]);
     expect(apiCalls).toEqual([]);
   });
 
