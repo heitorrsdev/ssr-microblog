@@ -93,6 +93,9 @@ test.describe('browser', () => {
     await page.goto('/feed');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('[ngh]:not(app-like-button)')).toHaveCount(0);
+    await expect(page.locator('app-like-button[ngh]')).toHaveCount(
+      await page.locator('.post-card').count(),
+    );
 
     expect(errors).toEqual([]);
     expect(apiCalls).toEqual([]);

@@ -15,9 +15,12 @@ test('posts, likes (first click after load) and deletes a post', async ({ page, 
   await expect(page).toHaveURL(/\/p\/\d+$/);
   await page.reload();
   const like = page.locator('button.like');
+  const dehydratedLike = page.locator('app-post-card app-like-button[ngh]');
+  await expect(dehydratedLike).toHaveCount(1);
   await like.click();
   await expect(like).toHaveAttribute('aria-pressed', 'true');
-  await expect(like).toContainText('1');
+  await expect(like).toHaveAttribute('aria-label', 'Curtir, 1 curtida');
+  await expect(dehydratedLike).toHaveCount(0);
 
   await page.reload();
   await expect(page.locator('button.like')).toHaveAttribute('aria-pressed', 'true');
