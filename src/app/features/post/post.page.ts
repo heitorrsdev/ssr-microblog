@@ -36,9 +36,10 @@ export class PostPage {
   private readonly seo = inject(SeoService);
   private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
-  protected readonly isOwner = computed(
-    () => this.session.user()?.handle === this.post()?.author.handle,
-  );
+  protected readonly isOwner = computed(() => {
+    const user = this.session.user();
+    return !!user && user.handle === this.post()?.author.handle;
+  });
 
   protected onDeleted(): void {
     void this.router.navigateByUrl('/feed');
