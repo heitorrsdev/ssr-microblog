@@ -10,7 +10,7 @@ import { SessionStore } from '../core/session.store';
       type="button"
       class="like"
       [attr.aria-pressed]="liked()"
-      [attr.aria-label]="'Curtir, ' + count() + ' curtidas'"
+      [attr.aria-label]="'Curtir, ' + count() + (count() === 1 ? ' curtida' : ' curtidas')"
       (click)="toggle()"
     >
       <span aria-hidden="true">{{ liked() ? '♥' : '♡' }}</span> {{ count() }}

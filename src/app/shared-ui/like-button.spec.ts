@@ -88,4 +88,14 @@ describe('LikeButton', () => {
     expect(unlike).not.toHaveBeenCalled();
     expect(button.getAttribute('aria-pressed')).toBe('true');
   });
+
+  it('labels the count in the singular and plural', async () => {
+    const { fixture, button } = await render(maria, {});
+    expect(button.getAttribute('aria-label')).toBe('Curtir, 2 curtidas');
+
+    fixture.componentRef.setInput('likeCount', 1);
+    await fixture.whenStable();
+
+    expect(button.getAttribute('aria-label')).toBe('Curtir, 1 curtida');
+  });
 });
