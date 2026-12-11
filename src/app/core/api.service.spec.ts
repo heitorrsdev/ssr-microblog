@@ -39,4 +39,37 @@ describe('ApiService', () => {
       .expectOne((r) => r.url === '/api/users/maria/posts' && r.params.get('page') === '3')
       .flush({});
   });
+
+  it('reads the session outside the HTTP transfer cache', () => {
+    api.me().subscribe();
+
+    const req = http.expectOne('/api/me');
+    expect(req.request.transferCache).toBe(false);
+    req.flush({ user: null });
+  });
+
+  it('sends the auth, profile, post and like writes', () => {
+    api.signup({ handle: 'novo', displayName: 'Novo', password: 'senha-segura' }).subscribe();
+    api.login({ handle: 'maria', password: 'x' }).subscribe();
+    api.logout().subscribe();
+    api.updateProfile({ displayName: 'Maria', bio: '' }).subscribe();
+    api.createPost('olá').subscribe();
+    api.deletePost(3).subscribe();
+    api.like(3).subscribe();
+    api.unlike(3).subscribe();
+
+    const expected = [
+      ['POST', '/api/auth/signup'],
+      ['POST', '/api/auth/login'],
+      ['POST', '/api/auth/logout'],
+      ['PATCH', '/api/me'],
+      ['POST', '/api/posts'],
+      ['DELETE', '/api/posts/3'],
+      ['PUT', '/api/posts/3/like'],
+      ['DELETE', '/api/posts/3/like'],
+    ];
+    for (const [method, url] of expected) {
+      http.expectOne({ method, url }).flush({});
+    }
+  });
 });
