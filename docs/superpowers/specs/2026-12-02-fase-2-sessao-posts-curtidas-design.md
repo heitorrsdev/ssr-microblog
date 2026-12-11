@@ -93,7 +93,7 @@ New endpoints:
 
 | Route | Mode | Cache-Control without `sid` | Notes |
 |---|---|---|---|
-| `/`, `/sobre` | Prerender | `public, max-age=3600` | Unchanged; the header shows the user only after hydration |
+| `/`, `/sobre` | Prerender | `public, max-age=3600` | Unchanged for visitors without `sid`; with `sid` they are served `private, no-store`. The header shows the user only after hydration |
 | `/feed` | SSR | `public, max-age=30, stale-while-revalidate=60` | Composer at the top when logged in |
 | `/u/:handle` | SSR | `public, max-age=60` | |
 | `/p/:id` | SSR | `public, max-age=60` | Delete button for the owner |
