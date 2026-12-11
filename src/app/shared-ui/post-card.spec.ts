@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { PostDto } from '../../shared/dto';
 import { PostCard } from './post-card';
@@ -9,12 +9,15 @@ describe('PostCard', () => {
     body: 'Olá mundo',
     createdAt: '2026-11-23T12:00:00.000Z',
     author: { handle: 'maria', displayName: 'Maria Souza' },
-    likeCount: 0,
+    likeCount: 3,
     likedByMe: false,
   };
 
   async function render() {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([])],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
     const fixture = TestBed.createComponent(PostCard);
     fixture.componentRef.setInput('post', post);
     await fixture.whenStable();
@@ -34,5 +37,11 @@ describe('PostCard', () => {
 
     expect(el.querySelector('time')?.textContent).toContain('23/11/2026 12:00 UTC');
     expect(el.querySelector('time')?.getAttribute('datetime')).toBe('2026-11-23T12:00:00.000Z');
+  });
+
+  it('shows the like count before the button hydrates', async () => {
+    const el = await render();
+
+    expect(el.querySelector('.post-actions')?.textContent).toContain('♡ 3');
   });
 });

@@ -18,8 +18,8 @@ This file lets a fresh agent (without the previous session's context) continue w
 |---|---|---|---|
 | I Accounts and sessions API | `feat/auth-api` | 21-27 | Merged (PR #13) |
 | J Posts and likes API | `feat/posts-likes-api` | 28-30 | Merged (PR #14) |
-| K Session in the UI and SSR caching | `feat/ui-session` | 31-34 | In review (awaiting push and PR) |
-| L Composer, likes and deletion | `feat/ui-posts-likes` | 35-37 | Not started |
+| K Session in the UI and SSR caching | `feat/ui-session` | 31-34 | Merged (PR #15) |
+| L Composer, likes and deletion | `feat/ui-posts-likes` | 35-37 | In review (awaiting push and PR) |
 
 ### Phase 1 (done)
 
@@ -58,6 +58,9 @@ Repository: https://github.com/heitorrsdev/ssr-microblog (private).
 
 - The phase 2 E2E suites that create data run in a Playwright project that depends on the read-only phase 1 suite (`playwright.config.ts`), because the phase 1 tests assert seed positions.
 - A local database seeded in phase 1 has users without passwords: `rm -f data/microblog.db* && pnpm db:seed` (password `microblog123`).
+- After phase 2: finish the branch (`superpowers:finishing-a-development-branch`), then brainstorm phase 3 (follows and personalized feed) only if the user wants it.
+- E2E checks that hydration finished ignore `app-like-button`: its `@defer (hydrate on interaction)` block keeps `ngh` until the first click.
+- Deferred: like failures roll back silently, even on 401 (no session reset or redirect), and focus is lost when the delete button swaps to confirm/cancel.
 
 ## Notes from slice H
 
