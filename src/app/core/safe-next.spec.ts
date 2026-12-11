@@ -13,6 +13,7 @@ describe('safeNext', () => {
     '//evil.example',
     '/\\evil.example',
     'feed',
+    ['/a', '/b'],
   ])('falls back to /feed for %s', (value) => {
     expect(safeNext(value)).toBe('/feed');
   });

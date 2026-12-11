@@ -14,5 +14,5 @@ export function errorMessage(error: unknown): string {
     return GENERIC;
   }
   const code = (error.error as { error?: { code?: string } } | null)?.error?.code;
-  return (code && MESSAGES[code]) || GENERIC;
+  return code && Object.hasOwn(MESSAGES, code) ? MESSAGES[code] : GENERIC;
 }

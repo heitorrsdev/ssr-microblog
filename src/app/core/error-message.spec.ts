@@ -18,6 +18,9 @@ describe('errorMessage', () => {
     expect(errorMessage(apiError(500, 'internal_error'))).toBe(
       'Não foi possível concluir. Tente novamente.',
     );
+    expect(errorMessage(apiError(400, 'constructor'))).toBe(
+      'Não foi possível concluir. Tente novamente.',
+    );
     expect(errorMessage(new Error('offline'))).toBe('Não foi possível concluir. Tente novamente.');
   });
 });
