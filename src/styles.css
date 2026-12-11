@@ -150,3 +150,21 @@ main {
   cursor: pointer;
   text-decoration: underline;
 }
+
+.post-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+.like {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+.like[aria-pressed='true'] {
+  color: #d81b60;
+}
