@@ -3,6 +3,7 @@ import { ErrorPage } from './features/error/error.page';
 import { feedResolver } from './features/feed/feed.resolver';
 import { postResolver } from './features/post/post.resolver';
 import { profileResolver } from './features/profile/profile.resolver';
+import { authGuard, guestGuard } from './core/session.guards';
 
 export const routes: Routes = [
   {
@@ -18,7 +19,7 @@ export const routes: Routes = [
     path: 'feed',
     loadComponent: () => import('./features/feed/feed.page').then((m) => m.FeedPage),
     resolve: { feed: feedResolver },
-    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+    runGuardsAndResolvers: 'always',
   },
   {
     path: 'u/:handle',
@@ -30,6 +31,21 @@ export const routes: Routes = [
     path: 'p/:id',
     loadComponent: () => import('./features/post/post.page').then((m) => m.PostPage),
     resolve: { post: postResolver },
+  },
+  {
+    path: 'entrar',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'cadastro',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/signup.page').then((m) => m.SignupPage),
+  },
+  {
+    path: 'configuracoes',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
   },
   {
     path: 'erro',

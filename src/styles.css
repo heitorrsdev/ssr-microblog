@@ -107,3 +107,44 @@ main {
 .placeholder {
   color: var(--muted);
 }
+
+.stacked-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+.stacked-form input,
+.stacked-form textarea,
+.composer textarea {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--fg);
+}
+.stacked-form small {
+  color: var(--muted);
+}
+.stacked-form .button {
+  justify-self: start;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.form-error {
+  color: #c62828;
+}
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+}
