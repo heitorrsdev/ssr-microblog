@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { DeletePostButton } from './delete-post-button';
 
@@ -49,5 +49,17 @@ describe('DeletePostButton', () => {
 
     expect(deletePost).toHaveBeenCalledWith(7);
     expect(deleted).toHaveBeenCalled();
+  });
+
+  it('disables cancelling while the deletion is pending', async () => {
+    const { el, click } = await render(vi.fn(() => new Subject<undefined>()));
+
+    await click('Excluir');
+    await click('Confirmar');
+
+    const cancel = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Cancelar',
+    );
+    expect(cancel?.disabled).toBe(true);
   });
 });

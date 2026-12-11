@@ -10,7 +10,14 @@ import { errorMessage } from '../../core/error-message';
       <button type="button" class="link-button danger" [disabled]="pending()" (click)="confirm()">
         Confirmar
       </button>
-      <button type="button" class="link-button" (click)="confirming.set(false)">Cancelar</button>
+      <button
+        type="button"
+        class="link-button"
+        [disabled]="pending()"
+        (click)="confirming.set(false)"
+      >
+        Cancelar
+      </button>
     } @else {
       <button type="button" class="link-button" (click)="confirming.set(true)">Excluir</button>
     }
