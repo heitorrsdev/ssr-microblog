@@ -8,6 +8,8 @@ Microblog built with **Angular 22 and server-side rendering (SSR)**, to study SS
 - Server-side SEO: title, meta, Open Graph, canonical, `sitemap.xml` and `robots.txt`.
 - HTTP cache per route, real 404s and incremental hydration (`@defer`).
 - Express API with SQLite/Drizzle, unit, integration and E2E tests.
+- Accounts with an `httpOnly` session cookie: SSR renders the logged-in user, and personalized pages are `private, no-store` with `Vary: Cookie` (ADR 0008).
+- Likes hydrated on interaction (`@defer (hydrate on interaction)`), with optimistic updates.
 
 ## Requirements
 

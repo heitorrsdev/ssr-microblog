@@ -1,6 +1,6 @@
 # Microblog SSR, phase 2: session, posts and likes
 
-Date: 2026-12-02 · Status: approved
+Date: 2026-12-02 · Status: implemented
 
 Extends `2026-11-23-microblog-ssr-design.md`. Everything not stated here follows that spec.
 
