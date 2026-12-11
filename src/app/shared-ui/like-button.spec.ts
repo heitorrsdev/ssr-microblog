@@ -77,11 +77,14 @@ describe('LikeButton', () => {
 
   it('ignores clicks while a request is pending', async () => {
     const like = vi.fn(() => new Subject<LikeStateDto>());
-    const { button } = await render(maria, { like, unlike: vi.fn(() => of()) });
+    const unlike = vi.fn(() => of());
+    const { button } = await render(maria, { like, unlike });
 
     button.click();
     button.click();
 
     expect(like).toHaveBeenCalledTimes(1);
+    expect(unlike).not.toHaveBeenCalled();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
   });
 });
