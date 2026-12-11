@@ -78,10 +78,11 @@ describe('LikeButton', () => {
   it('ignores clicks while a request is pending', async () => {
     const like = vi.fn(() => new Subject<LikeStateDto>());
     const unlike = vi.fn(() => of());
-    const { button } = await render(maria, { like, unlike });
+    const { fixture, button } = await render(maria, { like, unlike });
 
     button.click();
     button.click();
+    await fixture.whenStable();
 
     expect(like).toHaveBeenCalledTimes(1);
     expect(unlike).not.toHaveBeenCalled();
