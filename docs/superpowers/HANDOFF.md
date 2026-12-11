@@ -60,6 +60,7 @@ Repository: https://github.com/heitorrsdev/ssr-microblog (private).
 - A local database seeded in phase 1 has users without passwords: `rm -f data/microblog.db* && pnpm db:seed` (password `microblog123`).
 - After phase 2: finish the branch (`superpowers:finishing-a-development-branch`), then brainstorm phase 3 (follows and personalized feed) only if the user wants it.
 - E2E checks that hydration finished ignore `app-like-button`: its `@defer (hydrate on interaction)` block keeps `ngh` until the first click.
+- Deferred: like failures roll back silently, even on 401 (no session reset or redirect), and focus is lost when the delete button swaps to confirm/cancel.
 
 ## Notes from slice H
 

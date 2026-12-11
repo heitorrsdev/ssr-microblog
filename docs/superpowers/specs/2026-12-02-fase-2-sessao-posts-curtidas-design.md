@@ -178,7 +178,7 @@ Each slice is one PR, merged only with CI green, and updates `HANDOFF.md`.
 - A guard redirect during SSR returns a real `302` with a relative `Location`.
 - The transfer cache skips `private`/`no-store`/`no-cache` responses and responses with `Set-Cookie`, unless `includeNonCacheableRequests` is set.
 - `writeResponseToNodeResponse` only sets headers present in Angular's `Response`, so a `Set-Cookie` set earlier on the Express response survives.
-- To confirm by running: `@defer (hydrate on interaction)` replays the first click on the like button.
+- Confirmed by `e2e/interactions.e2e.ts`: `@defer (hydrate on interaction)` replays the first click on the like button.
 
 ## 11. Open risks
 
