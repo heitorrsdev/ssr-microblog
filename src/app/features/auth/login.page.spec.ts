@@ -61,4 +61,17 @@ describe('LoginPage', () => {
       'Usuário ou senha inválidos.',
     );
   });
+
+  it('re-enables the button after an error', async () => {
+    const error = new HttpErrorResponse({
+      status: 401,
+      error: { error: { code: 'invalid_credentials', message: 'x' } },
+    });
+    const { fixture, el } = await render(vi.fn(() => throwError(() => error)));
+
+    el.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(el.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false);
+  });
 });
