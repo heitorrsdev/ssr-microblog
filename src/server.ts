@@ -11,6 +11,9 @@ import { loadConfig } from './server/config';
 import { createDb } from './server/db/database';
 import { createLogger } from './server/logger';
 import { createRenderErrorHandler } from './server/render-error-handler';
+import { readSessionToken } from './server/session/session-cookie';
+import { applySessionCachePolicy } from './server/session/session-cache-policy';
+import { clearStaleSessionCookie } from './server/session/session.middleware';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -35,7 +38,15 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req, { siteUrl: config.SITE_URL, loopbackOrigin })
-    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .then((response) => {
+      if (!response) {
+        next();
+        return;
+      }
+      clearStaleSessionCookie(req, res, config.SITE_URL);
+      const hasSessionCookie = readSessionToken(req) !== undefined;
+      return writeResponseToNodeResponse(applySessionCachePolicy(response, hasSessionCookie), res);
+    })
     .catch(next);
 });
 

@@ -1,18 +1,15 @@
-import { toLoopbackUrl } from './loopback-backend';
+import { isSameOrigin, toLoopbackUrl } from './loopback-backend';
 
-describe('toLoopbackUrl', () => {
-  const publicOrigin = 'http://localhost:4400';
-  const loopbackOrigin = 'http://127.0.0.1:4000';
-
-  it('sends same-origin requests to the loopback origin', () => {
-    expect(
-      toLoopbackUrl('http://localhost:4400/api/posts?page=2', publicOrigin, loopbackOrigin),
-    ).toBe('http://127.0.0.1:4000/api/posts?page=2');
+describe('loopback helpers', () => {
+  it('sends a request to the loopback origin, keeping path and query', () => {
+    expect(toLoopbackUrl('http://localhost:4400/api/posts?page=2', 'http://127.0.0.1:4000')).toBe(
+      'http://127.0.0.1:4000/api/posts?page=2',
+    );
   });
 
-  it('keeps requests to other origins', () => {
-    expect(toLoopbackUrl('https://example.com/api/posts', publicOrigin, loopbackOrigin)).toBe(
-      'https://example.com/api/posts',
-    );
+  it('recognizes same-origin requests, which are the only ones that get the cookie', () => {
+    expect(isSameOrigin('http://localhost:4400/api/me', 'http://localhost:4400')).toBe(true);
+    expect(isSameOrigin('https://example.com/api/me', 'http://localhost:4400')).toBe(false);
+    expect(isSameOrigin('http://localhost:4401/api/me', 'http://localhost:4400')).toBe(false);
   });
 });

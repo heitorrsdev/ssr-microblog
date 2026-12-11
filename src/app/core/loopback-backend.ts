@@ -1,16 +1,18 @@
 import { FetchBackend, HttpRequest } from '@angular/common/http';
 import { Injectable, REQUEST, REQUEST_CONTEXT, inject } from '@angular/core';
 
-export function toLoopbackUrl(url: string, publicOrigin: string, loopbackOrigin: string): string {
+export function isSameOrigin(url: string, origin: string): boolean {
+  return new URL(url).origin === origin;
+}
+
+export function toLoopbackUrl(url: string, loopbackOrigin: string): string {
   const target = new URL(url);
-  if (target.origin !== publicOrigin) {
-    return url;
-  }
   return new URL(target.pathname + target.search, loopbackOrigin).toString();
 }
 
-// The public origin (Host header) may not be reachable from inside the server, e.g. behind a
-// proxy or a remapped container port. Running last, after the transfer cache, keeps its keys.
+// Server-only. Same-origin calls carry the visitor's cookie so SSR sees their session (ADR 0008),
+// and go to the loopback origin because the public one may be unreachable from inside (ADR 0003).
+// Running last, after the transfer cache, keeps its keys and its cookie checks unaffected.
 @Injectable()
 export class LoopbackBackend extends FetchBackend {
   private readonly request = inject(REQUEST, { optional: true });
@@ -19,12 +21,15 @@ export class LoopbackBackend extends FetchBackend {
   )?.loopbackOrigin;
 
   override handle(req: HttpRequest<unknown>) {
-    if (!this.request || !this.loopbackOrigin) {
+    if (!this.request || !isSameOrigin(req.url, new URL(this.request.url).origin)) {
       return super.handle(req);
     }
-    const publicOrigin = new URL(this.request.url).origin;
+    const cookie = this.request.headers.get('cookie');
     return super.handle(
-      req.clone({ url: toLoopbackUrl(req.url, publicOrigin, this.loopbackOrigin) }),
+      req.clone({
+        url: this.loopbackOrigin ? toLoopbackUrl(req.url, this.loopbackOrigin) : req.url,
+        setHeaders: cookie ? { Cookie: cookie } : {},
+      }),
     );
   }
 }
