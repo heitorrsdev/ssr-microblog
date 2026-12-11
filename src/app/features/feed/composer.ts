@@ -18,6 +18,7 @@ const MAX_LENGTH = 280;
         formControlName="body"
         rows="3"
         [maxLength]="maxLength"
+        [readOnly]="pending()"
       ></textarea>
       <div class="composer-footer">
         <span class="counter" aria-live="polite">{{ remaining() }}</span>

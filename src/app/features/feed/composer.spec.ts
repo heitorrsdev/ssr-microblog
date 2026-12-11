@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import type { PostDto } from '../../../shared/dto';
 import { ApiService } from '../../core/api.service';
 import { Composer } from './composer';
@@ -57,5 +57,20 @@ describe('Composer', () => {
     expect(createPost).toHaveBeenCalledWith('olá');
     expect(posted).toHaveBeenCalledWith(created);
     expect(el.querySelector('textarea')?.value).toBe('');
+  });
+
+  it('locks the textarea while the post is pending', async () => {
+    const response = new Subject<PostDto>();
+    const { fixture, el, type } = await render(vi.fn(() => response));
+    const textarea = el.querySelector('textarea');
+
+    await type('olá');
+    el.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    expect(textarea?.readOnly).toBe(true);
+
+    response.error(new Error('offline'));
+    await fixture.whenStable();
+    expect(textarea?.readOnly).toBe(false);
   });
 });
