@@ -14,7 +14,14 @@ import { SessionStore } from '../../core/session.store';
     <h1>Entrar</h1>
     <form class="stacked-form" [formGroup]="form" (ngSubmit)="submit()">
       <label for="handle">Nome de usuário</label>
-      <input id="handle" formControlName="handle" autocomplete="username" />
+      <input
+        id="handle"
+        formControlName="handle"
+        autocomplete="username"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+      />
       <label for="password">Senha</label>
       <input
         id="password"

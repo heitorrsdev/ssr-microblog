@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
@@ -31,7 +32,7 @@ export class SettingsPage {
   protected readonly form = inject(NonNullableFormBuilder).group({
     displayName: [
       this.session.user()?.displayName ?? '',
-      [Validators.required, Validators.maxLength(50)],
+      [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50)],
     ],
     bio: [this.session.user()?.bio ?? '', [Validators.maxLength(160)]],
   });
@@ -40,6 +41,7 @@ export class SettingsPage {
   protected readonly error = signal<string | null>(null);
 
   constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.saved.set(false));
     inject(SeoService).set({
       title: 'Configurações',
       description: 'Edite seu perfil.',
@@ -57,6 +59,7 @@ export class SettingsPage {
     this.api.updateProfile(this.form.getRawValue()).subscribe({
       next: (user) => {
         this.session.set(user);
+        this.form.reset({ displayName: user.displayName, bio: user.bio });
         this.saved.set(true);
         this.pending.set(false);
       },

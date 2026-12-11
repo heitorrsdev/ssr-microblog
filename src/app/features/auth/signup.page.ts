@@ -50,7 +50,7 @@ export class SignupPage {
   private readonly router = inject(Router);
   protected readonly form = inject(NonNullableFormBuilder).group({
     handle: ['', [Validators.required, Validators.pattern(/^[a-z0-9_]{3,20}$/)]],
-    displayName: ['', [Validators.required, Validators.maxLength(50)]],
+    displayName: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50)]],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]],
   });
   protected readonly pending = signal(false);
