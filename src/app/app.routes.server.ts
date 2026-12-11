@@ -20,6 +20,13 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server,
     headers: { 'Cache-Control': 'public, max-age=60' },
   },
+  { path: 'entrar', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  { path: 'cadastro', renderMode: RenderMode.Server, headers: { 'Cache-Control': 'no-store' } },
+  {
+    path: 'configuracoes',
+    renderMode: RenderMode.Server,
+    headers: { 'Cache-Control': 'no-store' },
+  },
   {
     path: 'erro',
     renderMode: RenderMode.Server,
