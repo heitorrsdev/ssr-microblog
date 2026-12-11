@@ -2,11 +2,11 @@ import { FetchBackend, HttpRequest } from '@angular/common/http';
 import { Injectable, REQUEST, REQUEST_CONTEXT, inject } from '@angular/core';
 
 export function isSameOrigin(url: string, origin: string): boolean {
-  return new URL(url).origin === origin;
+  return new URL(url, origin).origin === origin;
 }
 
 export function toLoopbackUrl(url: string, loopbackOrigin: string): string {
-  const target = new URL(url);
+  const target = new URL(url, loopbackOrigin);
   return new URL(target.pathname + target.search, loopbackOrigin).toString();
 }
 
